@@ -1,12 +1,13 @@
 // Prisma Schema for Multi-Tenant Shopify Data Platform
-// SQLite version - supports multiple Shopify stores (tenants) with isolated data
+// Supports multiple Shopify stores (tenants) with isolated data
+// Works with both SQLite (local dev) and PostgreSQL (production)
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
