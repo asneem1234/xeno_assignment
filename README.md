@@ -181,9 +181,25 @@ npm start
 
 Visit `http://localhost:3000`
 
-### Demo Credentials (after seeding)
+## 🔐 Test Credentials
+
+### Demo Account (Pre-configured)
+For quick testing and evaluation:
 - **Email**: admin@demo.com
-- **Password**: password123
+- **Password**: Admin@123
+- **Connected Store**: xeno-a.myshopify.com
+- **Synced Data**: 6 customers, 12 products
+
+This account is ready to use with real Shopify data already synced.
+
+### Create Your Own Tenant
+To test multi-tenant functionality:
+1. Register with your email and password
+2. Enter your Shopify store domain (e.g., your-store.myshopify.com)
+3. Enter your Shopify Admin API access token
+4. System will create a new tenant and sync your store's data
+
+> 📝 **Note**: See `TEST_CREDENTIALS.txt` for detailed testing instructions
 
 ## 🔧 Shopify Store Setup
 

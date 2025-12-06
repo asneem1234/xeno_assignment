@@ -1,0 +1,275 @@
+================================================================================
+XENO FDE INTERNSHIP - DEMO VIDEO SCRIPT
+================================================================================
+Candidate: Asneem Athar Shaik
+Duration: ~7 minutes
+Project: Multi-tenant Shopify Data Ingestion & Insights Service
+================================================================================
+
+[INTRODUCTION - 30 seconds]
+--------------------------------------------------------------------------------
+Hello! I'm Asneem Athar Shaik, and today I'll be walking you through my 
+submission for the Xeno FDE Internship assignment.
+
+The challenge was to build a multi-tenant Shopify Data Ingestion and Insights 
+Service - essentially simulating how Xeno helps enterprise retailers onboard, 
+integrate, and analyze their customer data from Shopify stores.
+
+Let me show you what I've built and explain my thought process throughout.
+
+
+[ASSIGNMENT UNDERSTANDING - 45 seconds]
+--------------------------------------------------------------------------------
+When I received this assignment, I broke it down into four main components:
+
+1. First, setting up a real Shopify development store with actual data
+2. Second, building a data ingestion service that could pull data from Shopify
+3. Third, creating an insights dashboard with authentication
+4. And finally, making it multi-tenant capable with proper data isolation
+
+The key challenge here wasn't just making it work - it was designing a system 
+that could scale to handle multiple Shopify stores while keeping their data 
+completely isolated. This reflects real-world scenarios where Xeno serves 
+multiple enterprise clients.
+
+
+[ARCHITECTURE OVERVIEW - 1 minute]
+--------------------------------------------------------------------------------
+Let me explain my architectural approach.
+
+I chose a three-tier architecture with clear separation of concerns:
+
+**Backend Layer**: I used Node.js with Express.js because of its excellent 
+async capabilities - perfect for handling multiple API calls to Shopify. I'm 
+using version 5.1.0 which required some adjustments to routing patterns, but 
+it gave me better performance.
+
+**Data Layer**: I implemented multi-tenancy at the database level using Prisma 
+ORM with SQLite for development. Every single table has a tenantId field - this 
+ensures complete data isolation between different Shopify stores. In production, 
+this would scale to PostgreSQL, but SQLite made local development and testing 
+much faster.
+
+**Frontend Layer**: I kept it lightweight with vanilla JavaScript, Bootstrap 5, 
+and Chart.js. The focus was on delivering a functional, clean interface rather 
+than overengineering with a heavy framework. I enhanced the UI with modern 
+gradients, animations, and better UX to make it stand out.
+
+The key design decision was making everything tenant-aware from day one. Every 
+API call, every database query, every piece of data is filtered by tenantId.
+
+
+[SHOPIFY INTEGRATION - 1 minute 15 seconds]
+--------------------------------------------------------------------------------
+Now let me show you the Shopify integration.
+
+I created a real development store called "xeno-a.myshopify.com" through 
+Shopify Partners. I set up a custom app with the necessary scopes: 
+read_customers, read_orders, and read_products.
+
+For the data ingestion, I built a ShopifyService class that handles three main 
+operations:
+
+1. **Customer Sync**: Pulls customer data including names, emails, total spend, 
+   and order counts
+2. **Product Sync**: Fetches all products with their variants, pricing, and 
+   inventory
+3. **Order Sync**: Retrieves orders with line items, totals, and fulfillment 
+   status
+
+I had to solve an interesting technical challenge here. Initially, my axios GET 
+requests were failing with 400 errors. I debugged and found that axios was 
+sending a "data: null" parameter even on GET requests, which Shopify rejected. 
+I fixed this by conditionally adding the data parameter only for non-GET 
+requests.
+
+Another issue was with tags - Shopify returns tags as arrays sometimes and 
+strings other times. Since SQLite expects strings, I normalized this by storing 
+tags as comma-separated strings.
+
+For keeping data in sync, I implemented node-cron to automatically sync every 
+6 hours. In production, I would add webhook support for real-time updates, but 
+scheduled sync works well for the MVP.
+
+
+[MULTI-TENANCY IMPLEMENTATION - 1 minute]
+--------------------------------------------------------------------------------
+The multi-tenancy design was crucial. Here's how I implemented it:
+
+**Database Schema**: Every model - Tenant, Customer, Order, Product - has proper 
+relationships. The Tenant model stores Shopify credentials securely. Each 
+customer, order, and product links back to their tenant.
+
+**Tenant Isolation**: When a user logs in, their JWT token contains their 
+tenantId. Every API endpoint extracts this and filters queries by it. This 
+means User A can never see User B's data - it's architecturally impossible.
+
+**Authentication**: I implemented JWT-based authentication with bcrypt for 
+password hashing. Users register with their Shopify credentials, which are 
+stored encrypted in the database. On login, they get a 7-day token.
+
+**API Middleware**: I created middleware that validates the JWT and attaches 
+the tenantId to every request. This way, every route handler automatically has 
+access to the tenant context.
+
+
+[DASHBOARD & FEATURES - 1 minute 15 seconds]
+--------------------------------------------------------------------------------
+Let me show you the dashboard in action.
+
+[Show login page]
+The login page has a modern design with floating background animations. Users 
+can register with their Shopify store credentials or log in if they already 
+have an account.
+
+[After login - show dashboard]
+Once logged in, you see the main insights dashboard. I implemented several 
+key metrics:
+
+1. **Overview Stats**: Total customers, orders, products, and revenue at a 
+   glance
+2. **Revenue Trend**: A line chart showing revenue over time - helps identify 
+   growth patterns
+3. **Top Customers**: Table showing the top 5 customers by total spend - this 
+   helps identify VIP customers
+4. **Recent Orders**: Live view of recent transactions
+
+[Show sync functionality]
+There's a sync button that triggers an immediate data refresh from Shopify. 
+Behind the scenes, it's calling the Shopify Admin API and updating the database.
+
+[Show responsive design]
+I enhanced the UI with CSS gradients, card hover effects, loading states, and 
+a connection status indicator. The Inter font from Google Fonts gives it a 
+modern, professional look.
+
+The dashboard is fully responsive and works on mobile devices too.
+
+
+[TECHNICAL DECISIONS & TRADE-OFFS - 45 seconds]
+--------------------------------------------------------------------------------
+Let me explain some key technical decisions I made:
+
+**Why SQLite for dev?** Faster iteration, no setup required, easy to reset. 
+For production, I'd migrate to PostgreSQL with connection pooling.
+
+**Why vanilla JS?** The assignment focused on backend architecture and Shopify 
+integration. A React app would've been overkill and shifted focus from the core 
+requirements. Plus, it loads faster.
+
+**Why scheduled sync over webhooks?** Webhooks require publicly accessible URLs 
+and SSL. For an MVP, scheduled sync was simpler and still keeps data reasonably 
+fresh. Webhooks would be the next production feature.
+
+**Security considerations**: Environment variables for secrets, JWT tokens for 
+auth, bcrypt for passwords, and tenant isolation at the database level. No 
+secrets are committed to GitHub - I use .env.example with placeholders.
+
+
+[DEPLOYMENT & PRODUCTION READINESS - 45 seconds]
+--------------------------------------------------------------------------------
+The application is deployed and production-ready. Here's what I did:
+
+**Repository Organization**: 
+- Main repo at github.com/asneem1234/xeno_assignment
+- Separate frontend repo for modular deployment
+- Separate backend repo for API services
+- All with clean commit history and no exposed secrets
+
+**Environment Configuration**: I created a comprehensive .env.example file 
+showing all required environment variables. For deployment, you just set these 
+on your hosting platform.
+
+**Documentation**: I've created detailed documentation covering:
+- Architecture diagrams
+- API endpoints with request/response examples
+- Database schema with ERD
+- Setup instructions
+- Production deployment guide
+
+**Next Steps for Production**:
+- Migrate to PostgreSQL with read replicas
+- Implement Shopify webhooks for real-time sync
+- Add Redis caching for frequently accessed data
+- Implement rate limiting and request throttling
+- Add comprehensive error logging with services like Sentry
+- Implement data backup and recovery procedures
+
+
+[LIVE DEMO - 30 seconds]
+--------------------------------------------------------------------------------
+Let me quickly demonstrate the complete flow:
+
+[Show actual usage]
+1. Starting from the login page
+2. Logging in with tenant credentials
+3. Dashboard loads with real Shopify data
+4. Clicking sync to refresh data
+5. Viewing customer details and metrics
+6. Showing the responsive design
+
+Everything you're seeing is real data from my actual Shopify development store 
+- 6 customers, 12 products, all synced through the APIs I built.
+
+
+[CHALLENGES & LEARNING - 30 seconds]
+--------------------------------------------------------------------------------
+Some interesting challenges I faced:
+
+The biggest was debugging the Shopify API integration. The axios issue taught 
+me to always check what's being sent in HTTP requests, not just the code logic.
+
+Designing for multi-tenancy from day one was challenging but rewarding. It 
+forced me to think about data isolation and security at every level.
+
+The frontend enhancement taught me that good UX doesn't require a heavy 
+framework - sometimes CSS animations and thoughtful design are enough.
+
+
+[CONCLUSION - 20 seconds]
+--------------------------------------------------------------------------------
+To summarize: I've built a fully functional, multi-tenant Shopify data 
+ingestion service with:
+✅ Real Shopify store integration
+✅ Automated data sync with error handling
+✅ Secure multi-tenant architecture with complete data isolation
+✅ Modern, responsive dashboard with meaningful insights
+✅ Clean, documented, deployable code
+✅ Production-ready with clear next steps
+
+I'm excited about the opportunity to work at Xeno and solve real-world 
+integration challenges for enterprise retailers. Thank you for your time, 
+and I'm happy to answer any questions about the implementation!
+
+================================================================================
+END OF SCRIPT
+================================================================================
+
+TIPS FOR RECORDING:
+-------------------
+✅ Keep energy high and maintain good pacing
+✅ Show your face on camera - be personable and engaging
+✅ Screen record while demonstrating features
+✅ Pause briefly between sections for editing
+✅ If you make a mistake, just pause and restart that section
+✅ Show genuine enthusiasm about the project
+✅ Be ready to go off-script if something interesting comes up
+✅ Test your audio and video quality before recording
+✅ Use a tool like OBS Studio or Loom for recording
+✅ Keep total video under 7 minutes
+
+SCREEN RECORDING CHECKLIST:
+---------------------------
+□ Login page with animation
+□ Registration flow (optional)
+□ Dashboard loading
+□ All metrics visible
+□ Charts rendering properly
+□ Sync button functionality
+□ Customer list
+□ Recent orders
+□ Responsive design (resize browser)
+□ Connection status indicator
+□ Clean URL (localhost:3000 is fine)
+
+Good luck with your recording! 🚀
