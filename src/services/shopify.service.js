@@ -9,7 +9,7 @@ class ShopifyService {
   constructor(shopifyDomain, accessToken) {
     this.shopifyDomain = shopifyDomain;
     this.accessToken = accessToken;
-    this.apiVersion = '2024-01';
+    this.apiVersion = '2024-10';
     this.baseUrl = `https://${shopifyDomain}/admin/api/${this.apiVersion}`;
   }
 
@@ -18,15 +18,21 @@ class ShopifyService {
    */
   async makeRequest(endpoint, method = 'GET', data = null) {
     try {
-      const response = await axios({
+      const config = {
         method,
         url: `${this.baseUrl}${endpoint}`,
         headers: {
-          'X-Shopify-Access-Token': this.accessToken,
-          'Content-Type': 'application/json'
-        },
-        data
-      });
+          'X-Shopify-Access-Token': this.accessToken
+        }
+      };
+      
+      // Only add data and Content-Type for non-GET requests
+      if (method !== 'GET' && data) {
+        config.data = data;
+        config.headers['Content-Type'] = 'application/json';
+      }
+      
+      const response = await axios(config);
       return response.data;
     } catch (error) {
       console.error(`Shopify API Error [${endpoint}]:`, error.response?.data || error.message);
@@ -148,7 +154,7 @@ async function syncCustomers(tenantId, shopifyService) {
           totalSpent: parseFloat(sc.total_spent) || 0,
           currency: sc.currency || 'INR',
           acceptsMarketing: sc.accepts_marketing || false,
-          tags: sc.tags ? sc.tags.split(',').map(t => t.trim()) : [],
+          tags: sc.tags || null,
           shopifyCreatedAt: sc.created_at ? new Date(sc.created_at) : null,
           shopifyUpdatedAt: sc.updated_at ? new Date(sc.updated_at) : null
         },
@@ -160,7 +166,7 @@ async function syncCustomers(tenantId, shopifyService) {
           ordersCount: sc.orders_count || 0,
           totalSpent: parseFloat(sc.total_spent) || 0,
           acceptsMarketing: sc.accepts_marketing || false,
-          tags: sc.tags ? sc.tags.split(',').map(t => t.trim()) : [],
+          tags: sc.tags || null,
           shopifyUpdatedAt: sc.updated_at ? new Date(sc.updated_at) : null
         }
       });
@@ -297,7 +303,7 @@ async function syncProducts(tenantId, shopifyService) {
           productType: sp.product_type,
           vendor: sp.vendor,
           status: sp.status || 'active',
-          tags: sp.tags ? sp.tags.split(',').map(t => t.trim()) : [],
+          tags: sp.tags || null,
           imageUrl: primaryImage,
           price: primaryVariant?.price ? parseFloat(primaryVariant.price) : null,
           compareAtPrice: primaryVariant?.compare_at_price ? parseFloat(primaryVariant.compare_at_price) : null,
@@ -311,7 +317,7 @@ async function syncProducts(tenantId, shopifyService) {
           productType: sp.product_type,
           vendor: sp.vendor,
           status: sp.status || 'active',
-          tags: sp.tags ? sp.tags.split(',').map(t => t.trim()) : [],
+          tags: sp.tags || null,
           imageUrl: primaryImage,
           price: primaryVariant?.price ? parseFloat(primaryVariant.price) : null,
           compareAtPrice: primaryVariant?.compare_at_price ? parseFloat(primaryVariant.compare_at_price) : null,

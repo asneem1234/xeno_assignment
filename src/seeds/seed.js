@@ -6,13 +6,19 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('🌱 Seeding database...');
 
-  // Create demo tenant
+  // Create demo tenant - Update with your Shopify credentials in .env
+  const shopifyDomain = process.env.SHOPIFY_STORE_DOMAIN || 'your-store.myshopify.com';
+  const shopifyToken = process.env.SHOPIFY_ACCESS_TOKEN || null;
+  
   const tenant = await prisma.tenant.upsert({
-    where: { shopifyDomain: 'demo-store.myshopify.com' },
-    update: {},
+    where: { shopifyDomain },
+    update: {
+      shopifyAccessToken: shopifyToken
+    },
     create: {
       name: 'Demo Store',
-      shopifyDomain: 'demo-store.myshopify.com',
+      shopifyDomain,
+      shopifyAccessToken: shopifyToken,
       isActive: true
     }
   });
@@ -22,7 +28,9 @@ async function main() {
   const hashedPassword = await bcrypt.hash('password123', 12);
   const user = await prisma.user.upsert({
     where: { email: 'admin@demo.com' },
-    update: {},
+    update: {
+      tenantId: tenant.id  // Update to use the new tenant
+    },
     create: {
       email: 'admin@demo.com',
       password: hashedPassword,
